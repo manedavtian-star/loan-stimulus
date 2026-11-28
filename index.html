@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="hy">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Բանկային վարկերի համեմատություն — Eye-tracking stimulus</title>
+<style>
+:root{--ink:#14243a;--muted:#64748b;--line:#d9e1ea;--bg:#f5f7fa;--blue:#1459a6;--green:#079c84;--acba:#00a98f;--ameria:#69bd45;--ard:#0866c6}
+*{box-sizing:border-box}body{margin:0;background:#e9edf2;color:var(--ink);font-family:Arial,"Noto Sans Armenian",sans-serif}
+.toolbar{display:none!important}
+.toolbar strong{margin-right:auto}.toolbar label{font-size:14px;color:#334155}.toolbar input{padding:9px 10px;border:1px solid #cbd5e1;border-radius:8px;width:110px}
+button{font:inherit;cursor:pointer;border:0;border-radius:8px;padding:10px 15px;background:#183f7a;color:white;font-weight:700}button.secondary{background:#e8eef6;color:#183f7a}button:disabled{opacity:.45;cursor:not-allowed}
+.tabs{display:flex;gap:7px}.tabs button.active{background:#0b8f83;color:white}
+.stage{max-width:1600px;margin:22px auto;padding:0 18px}.page{display:none;background:white;border-radius:18px;padding:34px;min-height:780px;box-shadow:0 10px 35px #1e293b12}.page.active{display:block}
+.kicker{font-size:13px;letter-spacing:.08em;color:#64748b;text-transform:uppercase}.heading{font-size:32px;margin:8px 0 10px;font-weight:800}.scenario{color:#526174;font-size:16px;margin:0 0 26px}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;align-items:stretch}.card{border:1.5px solid #dce3eb;border-radius:16px;overflow:hidden;background:#fff;display:flex;flex-direction:column;min-width:0}.card-head{padding:19px 22px;background:#f1f4f8;border-bottom:1px solid #e1e7ef;display:flex;justify-content:space-between;align-items:center}.bankname{font-size:22px;font-weight:800}.bankname.large{font-size:25px}.bank-sub{font-size:12px;color:#64748b}.card-body{padding:22px;display:flex;flex-direction:column;gap:15px;flex:1}.metric{padding-bottom:13px;border-bottom:1px solid #e8edf2}.metric:last-of-type{border-bottom:0}.metric-label{font-size:13px;color:#5c6b7c;margin-bottom:6px}.metric-label.rate{font-size:19px;font-weight:800;color:#1a2c44}.metric-value{font-size:22px;font-weight:750;color:#14243a}.metric-value.rate{font-size:34px;font-weight:900;letter-spacing:-.02em}.metric-note{font-size:12px;color:#788697;margin-top:4px}.total{background:#f1f5f9;border-radius:12px;padding:14px 16px;margin-top:auto}.total .metric-value{font-size:23px}.choose{width:100.0%;margin-top:3px;background:#183f7a}.brand-acba .card-head{background:#e6f6f2}.brand-acba .metric-value.rate{color:#009b83}.brand-ameria .card-head{background:#eff8e9}.brand-ameria .metric-value.rate{color:#5aaf39}.brand-ard .card-head{background:#eaf2fc}.brand-ard .metric-value.rate{color:#075eb7}.brand-acba .total{background:#e2f5f1}.brand-ameria .total{background:#eff8e9}.brand-ard .total{background:#eaf2fc}.page-note{font-size:12px;color:#718096;margin-top:20px}.result{display:none;margin:20px auto 0;max-width:900px;padding:18px;background:#e8f7f2;border:1px solid #b8e5d7;border-radius:12px;color:#145b49}.result.show{display:block}.foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:22px;color:#64748b;font-size:13px}.hidden{display:none!important}
+
+/* Nominal interest rate emphasis: ONLY on Page 1 (Anonymous). */
+.page[data-condition="anonymous"] .metric .metric-label.rate {
+  font-size: 23px !important;
+  line-height: 1.3 !important;
+  font-weight: 900 !important;
+  color: #14243a !important;
+}
+.page[data-condition="anonymous"] .metric .metric-value.rate {
+  font-size: 38px !important;
+  line-height: 1.15 !important;
+  font-weight: 900 !important;
+  color: #14243a !important;
+}
+.page[data-condition="branded"] .metric .metric-label.rate,
+.page[data-condition="brand-colors"] .metric .metric-label.rate {
+  font-size: 13px !important;
+  line-height: normal !important;
+  font-weight: 500 !important;
+  color: #5c6b7c !important;
+}
+.page[data-condition="branded"] .metric .metric-value.rate,
+.page[data-condition="brand-colors"] .metric .metric-value.rate {
+  font-size: 22px !important;
+  line-height: normal !important;
+  font-weight: 750 !important;
+  color: #14243a !important;
+}
+
+/* Experimental styling refinements */
+/* Only Condition 1 emphasizes the nominal rate. */
+.page[data-condition="anonymous"] .metric-label.rate{font-size:21px;font-weight:900;color:#14243a;letter-spacing:-.01em}
+.page[data-condition="anonymous"] .metric-value.rate{font-size:38px;font-weight:950;color:#14243a}
+.page[data-condition="branded"] .metric-label.rate,
+.page[data-condition="brand-colors"] .metric-label.rate{font-size:13px;font-weight:500;color:#5c6b7c}
+.page[data-condition="branded"] .metric-value.rate,
+.page[data-condition="brand-colors"] .metric-value.rate{font-size:22px;font-weight:750;color:#14243a;letter-spacing:0}
+/* Clear, recognizable brand-color treatment on Condition 3. */
+.brand-acba{border:2px solid #00a98f}
+.brand-acba .card-head{background:#00a98f;color:#fff;border-bottom:0}
+.brand-acba .card-head .bank-sub{color:#eafffb}
+.brand-acba .metric-value.rate{color:#008c78}
+.brand-acba .choose{background:#00a98f}
+.brand-acba .total{background:#e2f7f3;border:1px solid #9de2d5}
+.brand-ameria{border:2px solid #70bd45}
+.brand-ameria .card-head{background:#70bd45;color:#fff;border-bottom:0}
+.brand-ameria .card-head .bank-sub{color:#f3ffeb}
+.brand-ameria .metric-value.rate{color:#579d32}
+.brand-ameria .choose{background:#65ad3d}
+.brand-ameria .total{background:#eff9e9;border:1px solid #c7e7b5}
+.brand-ard{border:2px solid #0866c6}
+.brand-ard .card-head{background:#0866c6;color:#fff;border-bottom:0}
+.brand-ard .card-head .bank-sub{color:#eaf4ff}
+.brand-ard .metric-value.rate{color:#0756a6}
+.brand-ard .choose{background:#0866c6}
+.brand-ard .total{background:#eaf3ff;border:1px solid #b9d7fa}
+.setup,.handoff,.complete{max-width:720px;margin:8vh auto;padding:32px;background:#fff;border:1px solid #d9e1ea;border-radius:18px;box-shadow:0 12px 36px #1e293b12}
+.setup h1,.handoff h1,.complete h1{margin-top:0;font-size:28px}
+.setup p,.handoff p,.complete p{color:#526174;line-height:1.6}
+.setup label{display:block;margin:16px 0 6px;font-weight:700}
+.setup input{padding:12px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;width:100.0%;max-width:240px}
+.setup .row{display:flex;gap:16px;flex-wrap:wrap}
+.statusline{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:0 0 16px;color:#64748b;font-size:13px}
+#handoff,#complete{display:none}
+#handoff.show,#complete.show{display:block}
+#setup.hidden{display:none}
+#study.hidden{display:none}
+#exportFinal{display:none}
+#complete.show #exportFinal{display:inline-block}
+@media(max-width:900px){.setup,.handoff,.complete{margin:18px;padding:22px}}
+
+@media(max-width:900px){.cards{grid-template-columns:1fr}.page{padding:20px}.heading{font-size:25px}.stage{margin:12px auto}}
+@media print{.toolbar,.foot,.result{display:none!important}.page{display:block!important;page-break-after:always;box-shadow:none;margin:0;border-radius:0}.stage{margin:0;padding:0}}
+
+/* Brand identity treatment — used only on the branded-colors condition. */
+.page[data-condition="brand-colors"] .card{box-shadow:0 5px 18px rgba(15,35,60,.07);border-radius:14px}
+.page[data-condition="brand-colors"] .brand-acba{--brand:#00a98f;--brand-dark:#008b78;--brand-soft:#e5f7f3}
+.page[data-condition="brand-colors"] .brand-ameria{--brand:#70bd45;--brand-dark:#4f982d;--brand-soft:#eff8e9}
+.page[data-condition="brand-colors"] .brand-ard{--brand:#0866c6;--brand-dark:#064f9b;--brand-soft:#eaf2fc}
+.page[data-condition="brand-colors"] .brand-acba .card-head,
+.page[data-condition="brand-colors"] .brand-ameria .card-head,
+.page[data-condition="brand-colors"] .brand-ard .card-head{background:var(--brand);color:#fff;padding-top:22px;padding-bottom:22px}
+.page[data-condition="brand-colors"] .brand-acba .bankname,
+.page[data-condition="brand-colors"] .brand-ameria .bankname,
+.page[data-condition="brand-colors"] .brand-ard .bankname{letter-spacing:-.025em}
+.page[data-condition="brand-colors"] .brand-acba .total,
+.page[data-condition="brand-colors"] .brand-ameria .total,
+.page[data-condition="brand-colors"] .brand-ard .total{background:var(--brand-soft);border:1px solid color-mix(in srgb,var(--brand) 28%,white)}
+.page[data-condition="brand-colors"] .brand-acba .choose,
+.page[data-condition="brand-colors"] .brand-ameria .choose,
+.page[data-condition="brand-colors"] .brand-ard .choose{background:var(--brand);color:#fff}
+.page[data-condition="brand-colors"] .brand-acba .metric-value.rate{color:#008b78}
+.page[data-condition="brand-colors"] .brand-ameria .metric-value.rate{color:#4f982d}
+.page[data-condition="brand-colors"] .brand-ard .metric-value.rate{color:#064f9b}
+
+
+
+/* Tobii Pro Spectrum: keep each condition fully visible in one viewport. */
+html, body { width:100%; height:100%; min-height:100%; }
+body { overflow:hidden; }
+#study.stage {
+  width:100vw; height:100vh; height:100dvh; max-width:none;
+  margin:0; padding:0; overflow:hidden;
+}
+#study .page {
+  width:100%; height:100vh; height:100dvh; min-height:0;
+  margin:0; padding:clamp(16px,2.2vh,28px) clamp(18px,2.1vw,38px);
+  border-radius:0; box-shadow:none; overflow:hidden;
+  display:none;
+}
+#study .page.active { display:flex; flex-direction:column; }
+#study .kicker { font-size:clamp(10px,1.15vh,13px); line-height:1.2; }
+#study .heading { font-size:clamp(22px,2.7vh,32px); line-height:1.15; margin:6px 0 7px; }
+#study .scenario { font-size:clamp(12px,1.45vh,16px); line-height:1.35; margin:0 0 clamp(10px,1.6vh,18px); }
+#study .cards {
+  flex:1; min-height:0; grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:clamp(10px,1.35vw,22px); align-items:stretch;
+}
+#study .card { min-height:0; height:100%; }
+#study .card-head { padding:clamp(10px,1.5vh,18px) clamp(12px,1.4vw,20px); }
+#study .bankname { font-size:clamp(16px,1.9vh,22px); }
+#study .bankname.large { font-size:clamp(18px,2.1vh,25px); }
+#study .bank-sub { font-size:clamp(9px,1.1vh,12px); }
+#study .card-body {
+  min-height:0; padding:clamp(10px,1.55vh,19px) clamp(12px,1.4vw,20px);
+  gap:clamp(5px,.85vh,10px);
+}
+#study .metric { padding-bottom:clamp(5px,.8vh,9px); }
+#study .metric-label { font-size:clamp(10px,1.2vh,13px); margin-bottom:3px; line-height:1.2; }
+#study .metric-label.rate { font-size:clamp(12px,1.75vh,19px); }
+#study .metric-value { font-size:clamp(15px,2vh,22px); line-height:1.2; }
+#study .metric-value.rate { font-size:clamp(22px,3.15vh,34px); }
+#study .metric-note { font-size:10px; margin-top:2px; }
+#study .total { padding:clamp(8px,1.2vh,13px) clamp(10px,1.1vw,15px); }
+#study .total .metric-value { font-size:clamp(16px,2.1vh,23px); }
+#study .choose { padding:clamp(8px,1.1vh,11px) 10px; font-size:clamp(12px,1.4vh,15px); margin-top:0; }
+#study .page-note { font-size:clamp(9px,1.05vh,12px); line-height:1.2; margin-top:clamp(7px,1vh,11px); }
+#study .result { flex:none; margin:8px auto 0; padding:8px 12px; }
+/* The anonymous condition has a deliberately larger nominal-rate treatment. */
+#study .page[data-condition="anonymous"] .metric .metric-label.rate {
+  font-size:clamp(14px,2.15vh,23px) !important; line-height:1.2 !important;
+}
+#study .page[data-condition="anonymous"] .metric .metric-value.rate {
+  font-size:clamp(24px,3.55vh,38px) !important; line-height:1.1 !important;
+}
+@media (max-height:760px) {
+  #study .page { padding-top:12px; padding-bottom:12px; }
+  #study .scenario { margin-bottom:8px; }
+  #study .card-body { gap:4px; padding-top:8px; padding-bottom:8px; }
+  #study .metric { padding-bottom:4px; }
+  #study .total { padding-top:7px; padding-bottom:7px; }
+}
+@media (max-width:1050px) {
+  #study .cards { gap:8px; }
+  #study .card-body { padding-left:9px; padding-right:9px; }
+  #study .bankname { font-size:15px; }
+}
+
+
+/* Final lab-screen tuning: photographed setup is a landscape desktop display
+   (approximately 1366x768). Increase legibility while retaining one-screen fit. */
+@media screen and (min-width:1100px) {
+  #study .page { padding:clamp(18px,2.4vh,26px) clamp(24px,2.4vw,34px); }
+  #study .kicker { font-size:clamp(11px,1.35vh,13px); }
+  #study .heading { font-size:clamp(27px,3.2vh,34px); margin:7px 0 9px; }
+  #study .scenario { font-size:clamp(14px,1.75vh,17px); margin-bottom:clamp(12px,1.8vh,17px); }
+  #study .cards { gap:clamp(14px,1.55vw,22px); }
+  #study .card-head { padding:clamp(14px,1.9vh,20px) clamp(15px,1.6vw,22px); }
+  #study .bankname { font-size:clamp(20px,2.5vh,25px); }
+  #study .bankname.large { font-size:clamp(22px,2.8vh,27px); }
+  #study .bank-sub { font-size:clamp(10px,1.25vh,13px); }
+  #study .card-body { padding:clamp(15px,2vh,22px); gap:clamp(8px,1.25vh,12px); }
+  #study .metric { padding-bottom:clamp(7px,1.1vh,10px); }
+  #study .metric-label { font-size:clamp(13px,1.7vh,16px); margin-bottom:4px; line-height:1.25; }
+  #study .metric-label.rate { font-size:clamp(15px,2vh,19px); }
+  #study .metric-value { font-size:clamp(19px,2.5vh,25px); line-height:1.2; }
+  #study .metric-value.rate { font-size:clamp(27px,3.7vh,36px); }
+  #study .total { padding:clamp(10px,1.5vh,15px) clamp(12px,1.3vw,17px); }
+  #study .total .metric-value { font-size:clamp(20px,2.7vh,27px); }
+  #study .choose { padding:clamp(10px,1.45vh,13px) 12px; font-size:clamp(14px,1.7vh,16px); }
+  #study .page-note { font-size:clamp(10px,1.2vh,12px); margin-top:clamp(8px,1.2vh,12px); }
+  #study .page[data-condition="anonymous"] .metric .metric-label.rate { font-size:clamp(17px,2.3vh,23px) !important; }
+  #study .page[data-condition="anonymous"] .metric .metric-value.rate { font-size:clamp(29px,4vh,39px) !important; }
+}
+@media screen and (min-width:1100px) and (max-height:700px) {
+  #study .page { padding-top:12px; padding-bottom:12px; }
+  #study .heading { font-size:25px; }
+  #study .scenario { font-size:13px; margin-bottom:8px; }
+  #study .card-body { gap:6px; padding:10px 14px; }
+  #study .metric { padding-bottom:5px; }
+  #study .metric-value { font-size:18px; }
+  #study .metric-value.rate { font-size:26px; }
+}
+
+
+/* Final layout: use the full card height and distribute content evenly. */
+@media screen and (min-width:1100px) {
+  #study .cards { flex:1 1 auto; min-height:0; }
+  #study .card { min-height:0; }
+  #study .card-body {
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    gap:clamp(8px,1.35vh,14px);
+    padding-top:clamp(18px,2.3vh,26px);
+    padding-bottom:clamp(14px,1.9vh,22px);
+  }
+  #study .metric {
+    flex:0 0 auto;
+    padding-bottom:clamp(8px,1.25vh,12px);
+  }
+  #study .total { margin-top:clamp(8px,1.2vh,14px); }
+  #study .choose { margin-top:clamp(6px,.9vh,10px); min-height:42px; }
+}
+@media screen and (min-width:1100px) and (max-height:700px) {
+  #study .card-body { gap:6px; padding-top:10px; padding-bottom:10px; }
+  #study .metric { padding-bottom:5px; }
+  #study .total { margin-top:5px; }
+  #study .choose { min-height:36px; margin-top:4px; }
+}
+</style></head>
+<body>
+<div id="complete" class="complete"><h1>Հարցումն ավարտված է</h1><p>Շնորհակալություն մասնակցության համար։</p></div>
+<div id="study" class="stage hidden">
+<section class="page active" data-condition="brand-colors">
+<div class="kicker">Condition 1 · Brand colors</div><h1 class="heading">Համեմատեք վարկային առաջարկները</h1><p class="scenario">Վարկի գումար՝ 3,200,000 ֏ · Ժամկետ՝ 36 ամիս։ Ուսումնասիրեք առաջարկները և ընտրեք ձեզ առավել հարմար տարբերակը։</p>
+<div class="cards">
+<article class="card brand-acba" data-bank="ACBA Bank"><div class="card-head"><span class="bankname large">ACBA Bank</span><span class="bank-sub">Վարկային առաջարկ</span></div><div class="card-body">
+<div class="metric"><div class="metric-label rate">Անվանական տոկոսադրույք</div><div class="metric-value rate">17.0%</div></div><div class="metric"><div class="metric-label">Փաստացի տոկոսադրույք</div><div class="metric-value">18.4%</div></div><div class="metric"><div class="metric-label">Ամսական վճար</div><div class="metric-value">114,088 ֏</div></div><div class="metric"><div class="metric-label">Ընդհանուր տոկոսագումար</div><div class="metric-value">907,194 ֏</div></div><div class="total"><div class="metric-label">Ընդհանուր վերադարձվող գումար</div><div class="metric-value">4,107,194 ֏</div></div><button class="choose">Ընտրել այս բանկը</button></div></article>
+<article class="card brand-ameria" data-bank="Ameriabank"><div class="card-head"><span class="bankname large">Ameriabank</span><span class="bank-sub">Վարկային առաջարկ</span></div><div class="card-body">
+<div class="metric"><div class="metric-label rate">Անվանական տոկոսադրույք</div><div class="metric-value rate">17.5%</div></div><div class="metric"><div class="metric-label">Փաստացի տոկոսադրույք</div><div class="metric-value">18.9%</div></div><div class="metric"><div class="metric-label">Ամսական վճար</div><div class="metric-value">114,886 ֏</div></div><div class="metric"><div class="metric-label">Ընդհանուր տոկոսագումար</div><div class="metric-value">913,957 ֏</div></div><div class="total"><div class="metric-label">Ընդհանուր վերադարձվող գումար</div><div class="metric-value">4,113,957 ֏</div></div><button class="choose">Ընտրել այս բանկը</button></div></article>
+<article class="card brand-ard" data-bank="Ardshinbank"><div class="card-head"><span class="bankname large">Ardshinbank</span><span class="bank-sub">Վարկային առաջարկ</span></div><div class="card-body">
+<div class="metric"><div class="metric-label rate">Անվանական տոկոսադրույք</div><div class="metric-value rate">17.1%</div></div><div class="metric"><div class="metric-label">Փաստացի տոկոսադրույք</div><div class="metric-value">18.5%</div></div><div class="metric"><div class="metric-label">Ամսական վճար</div><div class="metric-value">114,232 ֏</div></div><div class="metric"><div class="metric-label">Ընդհանուր տոկոսագումար</div><div class="metric-value">912,356 ֏</div></div><div class="total"><div class="metric-label">Ընդհանուր վերադարձվող գումար</div><div class="metric-value">4,112,356 ֏</div></div><button class="choose">Ընտրել այս բանկը</button></div></article>
+</div></section>
+<section class="page" data-condition="branded">
+<div class="kicker">Condition 2 · Brand names</div><h1 class="heading">Համեմատեք վարկային առաջարկները</h1><p class="scenario">Վարկի գումար՝ 2,000,000 ֏ · Ժամկետ՝ 36 ամիս։ Ուսումնասիրեք առաջարկները և ընտրեք ձեզ առավել հարմար տարբերակը։</p>
+<div class="cards">
+<article class="card" data-bank="Ardshinbank"><div class="card-head"><span class="bankname">Ardshinbank</span><span class="bank-sub">Վարկային առաջարկ</span></div><div class="card-body">
+<div class="metric"><div class="metric-label rate">Անվանական տոկոսադրույք</div><div class="metric-value rate">17.7%</div></div><div class="metric"><div class="metric-label">Փաստացի տոկոսադրույք</div><div class="metric-value">19.2%</div></div><div class="metric"><div class="metric-label">Ամսական վճար</div><div class="metric-value">72,034 ֏</div></div><div class="metric"><div class="metric-label">Ընդհանուր տոկոսագումար</div><div class="metric-value">593,231 ֏</div></div><div class="total"><div class="metric-label">Ընդհանուր վերադարձվող գումար</div><div class="metric-value">2,593,231 ֏</div></div><button class="choose">Ընտրել այս բանկը</button></div></article>
+<article class="card" data-bank="Ameriabank"><div class="card-head"><span class="bankname">Ameriabank</span><span class="bank-sub">Վարկային առաջարկ</span></div><div class="card-body">
+<div class="metric"><div class="metric-label rate">Անվանական տոկոսադրույք</div><div class="metric-value rate">18.1%</div></div><div class="metric"><div class="metric-label">Փաստացի տոկոսադրույք</div><div class="metric-value">19.7%</div></div><div class="metric"><div class="metric-label">Ամսական վճար</div><div class="metric-value">72,405 ֏</div></div><div class="metric"><div class="metric-label">Ընդհանուր տոկոսագումար</div><div class="metric-value">606,585 ֏</div></div><div class="total"><div class="metric-label">Ընդհանուր վերադարձվող գումար</div><div class="metric-value">2,606,585 ֏</div></div><button class="choose">Ընտրել այս բանկը</button></div></article>
+<article class="card" data-bank="ACBA Bank"><div class="card-head"><span class="bankname">ACBA Bank</span><span class="bank-sub">Վարկային առաջարկ</span></div><div class="card-body">
+<div class="metric"><div class="metric-label rate">Անվանական տոկոսադրույք</div><div class="metric-value rate">17.8%</div></div><div class="metric"><div class="metric-label">Փաստացի տոկոսադրույք</div><div class="metric-value">18.4%</div></div><div class="metric"><div class="metric-label">Ամսական վճար</div><div class="metric-value">71,305 ֏</div></div><div class="metric"><div class="metric-label">Ընդհանուր տոկոսագումար</div><div class="metric-value">566,996 ֏</div></div><div class="total"><div class="metric-label">Ընդհանուր վերադարձվող գումար</div><div class="metric-value">2,566,996 ֏</div></div><button class="choose">Ընտրել այս բանկը</button></div></article>
+</div></section>
+<section class="page" data-condition="anonymous">
+<div class="kicker">Condition 3 · Anonymous</div><h1 class="heading">Համեմատեք վարկային առաջարկները</h1><p class="scenario">Վարկի գումար՝ 2,000,000 ֏ · Ժամկետ՝ 36 ամիս։ Ուսումնասիրեք առաջարկները և ընտրեք ձեզ առավել հարմար տարբերակը։</p>
+<div class="cards">
+<article class="card" data-bank="Bank A">
+<div class="card-head"><span class="bankname">Bank A</span><span class="bank-sub">Վարկային առաջարկ</span></div><div class="card-body">
+<div class="metric"><div class="metric-label rate">Անվանական տոկոսադրույք</div><div class="metric-value rate">17.4%</div></div>
+<div class="metric"><div class="metric-label">Փաստացի տոկոսադրույք</div><div class="metric-value">18.8%</div></div>
+<div class="metric"><div class="metric-label">Ամսական վճար</div><div class="metric-value">71,704 ֏</div></div>
+<div class="metric"><div class="metric-label">Ընդհանուր տոկոսագումար</div><div class="metric-value">581,352 ֏</div></div>
+<div class="total"><div class="metric-label">Ընդհանուր վերադարձվող գումար</div><div class="metric-value">2,581,352 ֏</div></div><button class="choose">Ընտրել այս առաջարկը</button></div></article>
+<article class="card" data-bank="Bank B"><div class="card-head"><span class="bankname">Bank B</span><span class="bank-sub">Վարկային առաջարկ</span></div><div class="card-body">
+<div class="metric"><div class="metric-label rate">Անվանական տոկոսադրույք</div><div class="metric-value rate">18.9%</div></div>
+<div class="metric"><div class="metric-label">Փաստացի տոկոսադրույք</div><div class="metric-value">19.6%</div></div>
+<div class="metric"><div class="metric-label">Ամսական վճար</div><div class="metric-value">72,304 ֏</div></div>
+<div class="metric"><div class="metric-label">Ընդհանուր տոկոսագումար</div><div class="metric-value">602,972 ֏</div></div>
+<div class="total"><div class="metric-label">Ընդհանուր վերադարձվող գումար</div><div class="metric-value">2,602,972 ֏</div></div><button class="choose">Ընտրել այս առաջարկը</button></div></article>
+<article class="card" data-bank="Bank C"><div class="card-head"><span class="bankname">Bank C</span><span class="bank-sub">Վարկային առաջարկ</span></div><div class="card-body">
+<div class="metric"><div class="metric-label rate">Անվանական տոկոսադրույք</div><div class="metric-value rate">15.8%</div></div>
+<div class="metric"><div class="metric-label">Փաստացի տոկոսադրույք</div><div class="metric-value">17.0%</div></div>
+<div class="metric"><div class="metric-label">Ամսական վճար</div><div class="metric-value">70,117 ֏</div></div>
+<div class="metric"><div class="metric-label">Ընդհանուր տոկոսագումար</div><div class="metric-value">524,203 ֏</div></div>
+<div class="total"><div class="metric-label">Ընդհանուր վերադարձվող գումար</div><div class="metric-value">2,524,203 ֏</div></div><button class="choose">Ընտրել այս առաջարկը</button></div></article>
+</div></section>
+<div id="result" class="result" role="status"></div>
+</div>
+<script>
+const pages=[...document.querySelectorAll('.page')];
+const records=[];
+let currentPage=0, participantIndex=1, idPrefix='P', participantId='', shownAt=0;
+const $=id=>document.getElementById(id);
+function makeId(index){return idPrefix+String(index).padStart(3,'0')}
+function showPage(index){
+  currentPage=index;
+  pages.forEach((page,i)=>page.classList.toggle('active',i===index));
+  shownAt=performance.now();
+  window.scrollTo(0,0);
+}
+function startParticipant(){
+  participantId=makeId(participantIndex);
+  currentPage=0;
+  $('complete').classList.remove('show');
+  $('study').classList.remove('hidden');
+  showPage(0);
+}
+function finishParticipant(){
+  $('study').classList.add('hidden');
+  $('complete').classList.add('show');
+}
+function recordChoice(button){
+  const page=pages[currentPage];
+  const card=button.closest('.card');
+  const elapsed=((performance.now()-shownAt)/1000).toFixed(2);
+  records.push({
+    participant_id:participantId,
+    participant_number:participantIndex,
+    condition_order:currentPage+1,
+    condition:page.dataset.condition,
+    selected_option:card.dataset.bank,
+    response_time_seconds:elapsed,
+    timestamp:new Date().toISOString()
+  });
+  // The choice immediately advances to the next experimental condition.
+  if(currentPage<pages.length-1){
+    showPage(currentPage+1);
+  } else {
+    finishParticipant();
+  }
+}
+document.querySelectorAll('.choose').forEach(button=>button.addEventListener('click',()=>recordChoice(button)));
+function exportCSV(){
+  if(!records.length){alert('Արտահանման համար տվյալներ չկան։');return;}
+  const columns=['participant_id','participant_number','condition_order','condition','selected_option','response_time_seconds','timestamp'];
+  const quote=value=>'"'+String(value??'').replaceAll('"','""')+'"';
+  const csv=[columns.join(','),...records.map(row=>columns.map(key=>quote(row[key])).join(','))].join('\r\n');
+  const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);const link=document.createElement('a');
+  link.href=url;link.download='loan_stimulus_all_participants.csv';link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+startParticipant();
+</script></body></html>
